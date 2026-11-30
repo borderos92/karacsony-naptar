@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Közös karácsonyi nap – 2026. december</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fff; --ink:#1f2a24; --muted:#6b736e; --line:#e4dfd6;
+    --green:#1f6f4a; --green-soft:#dcefe4; --red:#b3262f; --gold:#c9902a; --gold-soft:#fbefd6;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:linear-gradient(135deg,#17533a,#1f6f4a 60%,#2b7d55);color:#fff;padding:32px 20px 40px;text-align:center}
+  header h1{margin:0 0 6px;font-size:clamp(1.6rem,4vw,2.3rem)}
+  header p{margin:0;opacity:.9}
+  main{max-width:960px;margin:-22px auto 40px;padding:0 14px;display:grid;gap:18px}
+  .card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  h2{margin:0 0 12px;font-size:1.2rem}
+  h3{margin:22px 0 10px;font-size:1.02rem}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input{flex:1;min-width:200px;padding:11px 13px;font-size:1rem;border:1.5px solid var(--line);border-radius:10px}
+  input:focus{outline:none;border-color:var(--green)}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 16px;background:var(--green);color:#fff;font-weight:600}
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:default}
+  button.secondary{background:var(--green-soft);color:var(--green)}
+  button.ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted);font-weight:500}
+  button.danger{color:var(--red);border-color:#f0c9cc}
+  .hint{color:var(--muted);font-size:.92rem;margin:8px 0}
+  .status{font-size:.92rem;min-height:1.3em;margin:8px 0 0}
+  .status.ok{color:var(--green)} .status.err{color:var(--red)}
+  .banner{max-width:960px;margin:12px auto 0;padding:10px 14px;background:var(--gold-soft);border:1px solid #f0d9a8;border-radius:10px;font-size:.9rem}
+  .c-yes{color:var(--green)} .c-maybe{color:var(--gold)}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .quick button{padding:6px 12px;font-size:.88rem}
+
+  /* naptár */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .wd{text-align:center;font-size:.8rem;color:var(--muted);font-weight:600;padding-bottom:2px}
+  .day{position:relative;aspect-ratio:1/0.9;border:1.5px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;padding:2px}
+  .day.empty{border:none;background:transparent}
+  .day .num{font-weight:700;font-size:1.05rem}
+  .day .tag{font-size:.62rem;color:var(--red);line-height:1.1;text-align:center}
+  .day .sub{font-size:.7rem;color:var(--muted)}
+  .day.weekend .num{color:var(--red)}
+  .pick .day:not(.empty){cursor:pointer;transition:transform .08s}
+  .pick .day:not(.empty):active{transform:scale(.95)}
+  .pick .day.y{background:var(--green);border-color:var(--green);color:#fff}
+  .pick .day.y .num,.pick .day.y .tag{color:#fff}
+  .pick .day.m{background:var(--gold-soft);border-color:var(--gold);border-style:dashed}
+  .day .mark{position:absolute;top:3px;right:6px;font-size:.75rem;font-weight:700}
+  .heat .day:not(.empty){cursor:pointer}
+  .heat .day.sel{outline:3px solid var(--ink);outline-offset:1px}
+  .heat .day.best{border-color:var(--gold);border-width:2.5px}
+  .heat .day .cnt{font-size:.78rem;font-weight:600}
+
+  /* összefoglaló */
+  .sumhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 4px}
+  .kpi{background:var(--bg);border-radius:12px;padding:12px 14px}
+  .kpi .v{font-size:1.45rem;font-weight:800}
+  .kpi .l{font-size:.82rem;color:var(--muted)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.82rem;margin:2px 3px 2px 0;background:var(--bg)}
+  .pill.y{background:var(--green-soft);color:var(--green)}
+  .pill.m{background:var(--gold-soft);color:#8a5d10}
+  .pill.n{background:#f7e3e4;color:var(--red)}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:.8rem;color:var(--muted);font-weight:600}
+  .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;min-width:80px}
+  .bar i{display:block;height:100%}
+  .bar .by{background:var(--green)} .bar .bm{background:var(--gold)}
+  .detail{margin-top:12px;padding:14px;border-radius:12px;background:var(--bg)}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .matrix{font-size:.78rem;width:auto}
+  .matrix th,.matrix td{padding:4px 5px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  .matrix th:first-child,.matrix td:first-child{position:sticky;left:0;background:#fff;text-align:left;font-weight:600;z-index:1;border-right:1px solid var(--line)}
+  .matrix td.y{background:var(--green-soft);color:var(--green);font-weight:700}
+  .matrix td.m{background:var(--gold-soft);color:#8a5d10}
+  .matrix .we{color:var(--red)}
+  .matrix tr.tot td{font-weight:700;background:#faf8f4}
+  .matrix th.best,.matrix td.best{box-shadow:inset 0 0 0 2px var(--gold)}
+  .empty-state{color:var(--muted);text-align:center;padding:20px}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding-bottom:30px}
+  @media (max-width:520px){ .card{padding:16px} .day .tag{display:none} .cal{gap:4px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎄 Közös karácsonyi nap</h1>
+  <p>Jelöld be, 2026 decemberében mely napok jók neked. Nincs regisztráció – csak a neved kell.</p>
+</header>
+<div id="demoBanner" class="banner" hidden>
+  ⚠️ <b>Demó mód:</b> még nincs beállítva közös tárhely, ezért a jelölések csak ebben a böngészőben látszanak. A beállítás leírása a README-ben van.
+</div>
+
+<main>
+  <section class="card">
+    <h2>1. Ki vagy?</h2>
+    <form class="row" id="nameForm">
+      <input id="name" maxlength="60" placeholder="pl. Kovács Anna" autocomplete="name" required>
+      <button type="submit" id="loadBtn">Tovább</button>
+    </form>
+    <p class="hint" id="nameHint">Ha már jelöltél korábban, írd be ugyanazt a nevet, és módosíthatod a válaszod.</p>
+
+    <div id="pickArea" hidden>
+      <h2 style="margin-top:18px">2. Jelöld a napokat</h2>
+      <p class="hint">Kattints egy napra: egyszer = <b class="c-yes">jó</b>, kétszer = <b class="c-maybe">talán</b>, harmadszor = törlés.</p>
+      <div class="quick">
+        <button type="button" class="secondary" data-q="weekends">Minden hétvége jó</button>
+        <button type="button" class="secondary" data-q="all">Minden nap jó</button>
+        <button type="button" class="ghost" data-q="clear">Összes törlése</button>
+      </div>
+      <div class="cal pick" id="pickCal"></div>
+      <div class="row" style="margin-top:14px">
+        <button id="saveBtn">💾 Mentés</button>
+        <button id="deleteBtn" class="ghost danger" hidden>Válaszom törlése</button>
+      </div>
+      <p id="saveStatus" class="status"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sumhead">
+      <h2>Összefoglaló</h2>
+      <button id="refreshBtn" class="secondary">↻ Frissítés</button>
+    </div>
+    <div id="sumContent"><p class="empty-state">Betöltés…</p></div>
+  </section>
+</main>
+<footer>Mindenki szerkesztheti a saját sorát a neve beírásával – barátok közt ez így kényelmes 🙂</footer>
+
+<script>
+/* =========================================================
+   BEÁLLÍTÁS: ide másold a Google Apps Script web app URL-jét
+   (README 2. lépés). Ha üres, demó módban fut.
+   ========================================================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxiFzJ90Susg5_aDzI6oR9cGQ7uY2R3kN7Iqrt0h90oDHJiAnc6r4iZ4oZawmJP6z2P/exec';
+
+const YEAR = 2026, MONTH = 11 /* december (0-tól számolva) */, DAYS = 31;
+const HOLIDAYS = {24:'Szenteste', 25:'Karácsony', 26:'Karácsony', 31:'Szilveszter'};
+const WD = ['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
+const WD_HEAD = ['H','K','Sze','Cs','P','Szo','V'];
+
+let entries = [];                  // [{name, yes:[napok], maybe:[napok], updated}]
+let me = { name:'', sel:{} };      // sel[nap] = 'y' | 'm'
+let selectedDay = null;
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s).trim().replace(/\s+/g,' ').toLowerCase();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dow = d => new Date(YEAR, MONTH, d).getDay();
+const isWeekend = d => dow(d) === 0 || dow(d) === 6;
+const dayLabel = d => `dec. ${d}. (${WD[dow(d)]})`;
+const dayShort = d => `dec. ${d}.`;
+
+/* ---------- adattárolás ---------- */
+async function apiList(){
+  if (!API_URL) return demoStore();
+  const r = await fetch(API_URL + '?t=' + Date.now());
+  return unwrap(await r.json());
+}
+async function apiPost(body){
+  if (!API_URL) return demoStore(body);
+  // text/plain törzs → nincs CORS preflight, az Apps Script így fogadja
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(body) });
+  return unwrap(await r.json());
+}
+function unwrap(d){
+  if (d && d.error) throw new Error(d.error);
+  return (d.entries || []).map(e => ({...e, yes:e.yes||[], maybe:e.maybe||[]}));
+}
+function demoStore(body){
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem('karacsony-demo') || '[]'); } catch(e){}
+  if (body){
+    list = list.filter(e => norm(e.name) !== norm(body.name));
+    if (body.action === 'save') list.push({name:body.name, yes:body.yes, maybe:body.maybe, updated:new Date().toISOString()});
+    try { localStorage.setItem('karacsony-demo', JSON.stringify(list)); } catch(e){}
+  }
+  return list;
+}
+
+/* ---------- naptár rajzolás ---------- */
+function renderCal(el, cellHtml){
+  const offset = (dow(1) + 6) % 7; // hétfővel kezdődő hét
+  let h = WD_HEAD.map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i=0; i<offset; i++) h += '<div class="day empty"></div>';
+  for (let d=1; d<=DAYS; d++) h += cellHtml(d);
+  el.innerHTML = h;
+}
+
+function renderPick(){
+  renderCal($('pickCal'), d => {
+    const s = me.sel[d] || '';
+    const cls = ['day', s, isWeekend(d)?'weekend':''].join(' ');
+    const mark = s==='y' ? '✓' : s==='m' ? '?' : '';
+    return `<div class="${cls}" data-d="${d}"><span class="mark">${mark}</span><span class="num">${d}</span>${HOLIDAYS[d]?`<span class="tag">${HOLIDAYS[d]}</span>`:''}</div>`;
+  });
+}
+
+$('pickCal').addEventListener('click', e => {
+  const c = e.target.closest('.day[data-d]'); if (!c) return;
+  const d = +c.dataset.d;
+  me.sel[d] = me.sel[d] === 'y' ? 'm' : me.sel[d] === 'm' ? undefined : 'y';
+  if (!me.sel[d]) delete me.sel[d];
+  renderPick(); setStatus('Nem mentett változások.', '');
+});
+
+document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+  const q = b.dataset.q;
+  if (q === 'clear') me.sel = {};
+  for (let d=1; d<=DAYS; d++){
+    if (q === 'all') me.sel[d] = 'y';
+    if (q === 'weekends' && isWeekend(d)) me.sel[d] = 'y';
+  }
+  renderPick(); setStatus('Nem mentett változások.', '');
+}));
+
+/* ---------- név + mentés ---------- */
+$('nameForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim().replace(/\s+/g,' ');
+  if (!name) return;
+  try { entries = await apiList(); } catch(err){ /* a meglévő listával megyünk tovább */ }
+  const ex = entries.find(x => norm(x.name) === norm(name));
+  me = { name: ex ? ex.name : name, sel:{} };
+  if (ex){ ex.yes.forEach(d => me.sel[d]='y'); ex.maybe.forEach(d => me.sel[d]='m'); }
+  $('nameHint').innerHTML = ex
+    ? `Szia <b>${esc(me.name)}</b>! Betöltöttük a korábbi jelöléseidet – módosítsd és mentsd el újra.`
+    : `Szia <b>${esc(me.name)}</b>! Jelöld be a neked jó napokat, aztán ments.`;
+  $('deleteBtn').hidden = !ex;
+  $('pickArea').hidden = false;
+  setStatus('', '');
+  renderPick(); renderSummary();
+  $('pickArea').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+$('saveBtn').addEventListener('click', async () => {
+  const yes = [], maybe = [];
+  for (let d=1; d<=DAYS; d++){ if (me.sel[d]==='y') yes.push(d); if (me.sel[d]==='m') maybe.push(d); }
+  if (!yes.length && !maybe.length && !confirm('Egyetlen napot sem jelöltél. Így mented (= egyik nap sem jó)?')) return;
+  await busy($('saveBtn'), async () => {
+    entries = await apiPost({action:'save', name:me.name, yes, maybe});
+    $('deleteBtn').hidden = false;
+    setStatus(`✓ Elmentve (${yes.length} jó, ${maybe.length} talán nap). Köszi!`, 'ok');
+    renderSummary();
+  });
+});
+
+$('deleteBtn').addEventListener('click', async () => {
+  if (!confirm(`Biztosan törlöd ${me.name} válaszát?`)) return;
+  await busy($('deleteBtn'), async () => {
+    entries = await apiPost({action:'delete', name:me.name});
+    me.sel = {}; renderPick(); $('deleteBtn').hidden = true;
+    setStatus('Válasz törölve.', 'ok'); renderSummary();
+  });
+});
+
+$('refreshBtn').addEventListener('click', () => busy($('refreshBtn'), load));
+
+async function busy(btn, fn){
+  btn.disabled = true;
+  try { await fn(); }
+  catch(err){ setStatus('Hiba: ' + err.message + ' – próbáld újra.', 'err'); }
+  finally { btn.disabled = false; }
+}
+function setStatus(t, cls){ const s=$('saveStatus'); s.textContent=t; s.className='status '+cls; }
+
+/* ---------- összefoglaló ---------- */
+function computeDays(){
+  const out = [];
+  for (let d=1; d<=DAYS; d++){
+    const yes = [], maybe = [], no = [];
+    entries.forEach(e => (e.yes.includes(d) ? yes : e.maybe.includes(d) ? maybe : no).push(e.name));
+    out.push({ d, yes, maybe, no, can: yes.length + maybe.length });
+  }
+  return out;
+}
+const rankSort = (a,b) => b.can - a.can || b.yes.length - a.yes.length || a.d - b.d;
+const pills = (names, cls) => names.length ? names.map(n => `<span class="pill ${cls}">${esc(n)}</span>`).join('') : '<span class="hint">senki</span>';
+
+function renderSummary(){
+  const box = $('sumContent');
+  const n = entries.length;
+  if (!n){ box.innerHTML = '<p class="empty-state">Még senki nem jelölt. Legyél te az első! 🎅</p>'; return; }
+
+  const days = computeDays();
+  const ranked = [...days].sort(rankSort);
+  const best = ranked[0];
+  const allYes = days.filter(x => x.yes.length === n);
+  const allCan = days.filter(x => x.can === n && x.yes.length < n);
+  const bestSet = new Set(ranked.filter(x => x.can === best.can && x.yes.length === best.yes.length && best.can > 0).map(x => x.d));
+  const noDays = entries.filter(e => !e.yes.length && !e.maybe.length).map(e => e.name);
+
+  let h = `<div class="kpis">
+    <div class="kpi"><div class="v">${n}</div><div class="l">válaszadó</div></div>
+    <div class="kpi"><div class="v">${best.can ? dayShort(best.d) : '–'}</div><div class="l">legjobb nap: ${best.can}/${n} fő tud jönni${best.maybe.length?` (${best.maybe.length} talán)`:''}</div></div>
+    <div class="kpi"><div class="v">${allYes.length}</div><div class="l">nap, ami mindenkinek biztosan jó</div></div>
+  </div>`;
+
+  // Ajánlás
+  h += '<h3>🎯 Ajánlás</h3>';
+  if (allYes.length){
+    h += `<p><b>Mindenkinek jó:</b> ${allYes.map(x => `<span class="pill y">${dayLabel(x.d)}</span>`).join('')}</p>`;
+  } else if (allCan.length){
+    h += `<p>Nincs olyan nap, ami mindenkinek <i>biztosan</i> jó, de ezeken mindenki ott lehet (néhányan „talán”-nal): ${allCan.map(x => `<span class="pill m">${dayLabel(x.d)} – ${x.maybe.length} talán</span>`).join('')}</p>`;
+  } else if (best.can){
+    h += `<p>Nincs olyan nap, ami mindenkinek jó. A legtöbben (<b>${best.can}/${n} fő</b>) ekkor tudnak jönni: <b>${dayLabel(best.d)}</b>.<br>Kimaradna: ${pills(best.no,'n')}</p>`;
+  } else {
+    h += '<p>Még egyetlen napot sem jelölt meg senki.</p>';
+  }
+  if (noDays.length) h += `<p class="hint">Egyik nap sem jó nekik: ${noDays.map(esc).join(', ')}</p>`;
+
+  // Toplista
+  h += `<h3>🏆 Legjobb napok</h3><div class="scroll"><table>
+    <tr><th>#</th><th>Nap</th><th>Tud jönni</th><th style="width:22%"></th><th>Kimarad</th></tr>`;
+  ranked.filter(x => x.can > 0).slice(0, 7).forEach((x,i) => {
+    h += `<tr><td>${i+1}.</td><td><b>${dayLabel(x.d)}</b>${HOLIDAYS[x.d]?`<br><span class="hint">${HOLIDAYS[x.d]}</span>`:''}</td>
+      <td><b>${x.can}</b>/${n}${x.maybe.length?`<br><span class="hint">ebből ${x.maybe.length} talán</span>`:''}</td>
+      <td><div class="bar"><i class="by" style="width:${x.yes.length/n*100}%"></i><i class="bm" style="width:${x.maybe.length/n*100}%"></i></div></td>
+      <td>${x.no.length ? x.no.map(esc).join(', ') : '<b class="c-yes">senki 🎉</b>'}</td></tr>`;
+  });
+  h += '</table></div>';
+
+  // Hőtérkép
+  h += `<h3>📅 Hőtérkép <span class="hint">– kattints egy napra a részletekért</span></h3><div class="cal heat" id="heatCal"></div><div id="dayDetail"></div>`;
+
+  // Mátrix
+  h += `<h3>👥 Ki mikor ér rá</h3><div class="scroll"><table class="matrix"><tr><th>Név</th>`;
+  for (let d=1; d<=DAYS; d++) h += `<th class="${isWeekend(d)?'we':''} ${bestSet.has(d)?'best':''}" title="${dayLabel(d)}">${d}</th>`;
+  h += '<th>Σ</th></tr>';
+  [...entries].sort((a,b)=>a.name.localeCompare(b.name,'hu')).forEach(e => {
+    h += `<tr><td>${esc(e.name)}</td>`;
+    for (let d=1; d<=DAYS; d++){
+      const s = e.yes.includes(d) ? 'y' : e.maybe.includes(d) ? 'm' : '';
+      h += `<td class="${s} ${bestSet.has(d)?'best':''}">${s==='y'?'✓':s==='m'?'?':''}</td>`;
+    }
+    h += `<td>${e.yes.length}${e.maybe.length?`+${e.maybe.length}`:''}</td></tr>`;
+  });
+  h += '<tr class="tot"><td>Összesen</td>';
+  days.forEach(x => h += `<td class="${bestSet.has(x.d)?'best':''}">${x.can||''}</td>`);
+  h += '<td></td></tr></table></div><p class="hint">✓ = jó, ? = talán, keretezve a legjobb nap(ok). A Σ oszlop: jó + talán napok száma.</p>';
+
+  box.innerHTML = h;
+
+  renderCal($('heatCal'), d => {
+    const x = days[d-1];
+    const ratio = (x.yes.length + x.maybe.length*0.5) / n;
+    const bg = x.can ? `rgba(31,111,74,${0.12 + ratio*0.78})` : '#fff';
+    const light = ratio > 0.55;
+    return `<div class="day ${isWeekend(d)?'weekend':''} ${bestSet.has(d)?'best':''} ${selectedDay===d?'sel':''}" data-d="${d}" style="background:${bg};${light?'color:#fff':''}">
+      <span class="num" style="${light?'color:#fff':''}">${d}</span><span class="cnt">${x.can}/${n}</span></div>`;
+  });
+  $('heatCal').onclick = e => {
+    const c = e.target.closest('.day[data-d]'); if (!c) return;
+    selectedDay = +c.dataset.d; renderSummary();
+  };
+  if (selectedDay){
+    const x = days[selectedDay-1];
+    $('dayDetail').innerHTML = `<div class="detail"><b>${dayLabel(x.d)}</b>${HOLIDAYS[x.d]?` – ${HOLIDAYS[x.d]}`:''}: ${x.can}/${n} fő tud jönni
+      <p style="margin:8px 0 4px">Jó: ${pills(x.yes,'y')}</p>
+      <p style="margin:4px 0">Talán: ${pills(x.maybe,'m')}</p>
+      <p style="margin:4px 0 0">Nem jó: ${pills(x.no,'n')}</p></div>`;
+  }
+}
+
+async function load(){
+  try { entries = await apiList(); renderSummary(); }
+  catch(err){ $('sumContent').innerHTML = `<p class="empty-state">Nem sikerült betölteni az adatokat (${esc(err.message)}). Próbáld a Frissítés gombot.</p>`; }
+}
+
+if (!API_URL) $('demoBanner').hidden = false;
+load();
+setInterval(() => { if (!document.hidden) apiList().then(l => { entries = l; renderSummary(); }).catch(()=>{}); }, 60000);
+</script>
+</body>
+</html>
